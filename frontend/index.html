@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoodTune — Emotion-Based Music</title>
+
+  <!-- Fonts: Syne (display) + DM Sans (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js for emotion history -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ─── Animated Background ──────────────────────────────────────────── -->
+  <div id="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div id="bg-overlay"></div>
+  <div id="noise-overlay"></div>
+
+  <!-- ─── Header ───────────────────────────────────────────────────────── -->
+  <header>
+    <div class="logo">
+      <span class="logo-icon">🎵</span>
+      <span class="logo-text">MoodTune</span>
+    </div>
+    <div class="status-bar">
+      <div class="status-dot" id="status-dot"></div>
+      <span id="status-text">Connecting…</span>
+    </div>
+  </header>
+
+  <!-- ─── Main Grid ─────────────────────────────────────────────────────── -->
+  <main class="grid">
+
+    <!-- LEFT: Webcam Panel -->
+    <section class="card cam-card">
+      <div class="card-header">
+        <h2>Live Detection</h2>
+        <button id="toggle-cam" class="btn-toggle" title="Toggle camera">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3.5"/>
+            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="cam-frame" id="cam-frame">
+        <img id="cam-feed" src="http://localhost:5000/video_feed" alt="Webcam"/>
+        <div class="cam-scan-line"></div>
+        <div class="cam-corner tl"></div>
+        <div class="cam-corner tr"></div>
+        <div class="cam-corner bl"></div>
+        <div class="cam-corner br"></div>
+        <div id="cam-off-overlay" class="cam-off-overlay hidden">
+          <div class="cam-off-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48">
+              <path d="M17 17H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/><path d="M9.5 4h4.5a2 2 0 0 1 2 2v2.5"/><line x1="1" y1="1" x2="23" y2="23"/>
+            </svg>
+          </div>
+          <p>Camera is off</p>
+          <button onclick="toggleCamera()" class="btn-small">Turn On</button>
+        </div>
+      </div>
+
+      <!-- Emotion Badge -->
+      <div class="emotion-badge" id="emotion-badge">
+        <span class="emotion-emoji" id="emotion-emoji">🎭</span>
+        <div class="emotion-info">
+          <div class="emotion-name" id="emotion-name">Scanning…</div>
+          <div class="emotion-confidence">
+            <div class="conf-bar-bg">
+              <div class="conf-bar" id="conf-bar"></div>
+            </div>
+            <span id="conf-text">0%</span>
+          </div>
+        </div>
+        <div class="no-face-tag" id="no-face-tag">No face</div>
+      </div>
+    </section>
+
+    <!-- CENTER: Music Player -->
+    <section class="card player-card">
+      <div class="card-header">
+        <h2>Now Playing</h2>
+        <div class="genre-pill" id="genre-pill">—</div>
+      </div>
+
+      <!-- Mood description -->
+      <p class="mood-description" id="mood-description">
+        Detecting your vibe…
+      </p>
+
+      <!-- YouTube Embed -->
+      <div class="yt-wrap">
+        <iframe
+          id="yt-player"
+          src=""
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+          frameborder="0"
+        ></iframe>
+        <div class="yt-placeholder" id="yt-placeholder">
+          <div class="yt-pulse">▶</div>
+          <span>Awaiting emotion…</span>
+        </div>
+      </div>
+
+      <!-- Track controls -->
+      <div class="track-controls">
+        <button class="ctrl-btn" id="prev-btn" onclick="prevTrack()">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
+            <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/>
+          </svg>
+        </button>
+        <button class="ctrl-btn ctrl-main" id="play-btn" onclick="togglePlay()">
+          <svg id="play-icon" viewBox="0 0 24 24" fill="currentColor" width="28" height="28">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+          <svg id="pause-icon" viewBox="0 0 24 24" fill="currentColor" width="28" height="28" class="hidden">
+            <path d="M6 19h4V5H6zm8-14v14h4V5z"/>
+          </svg>
+        </button>
+        <button class="ctrl-btn" id="next-btn" onclick="nextTrack()">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
+            <path d="M6 18l8.5-6L6 6v12zm2-8.14 5.19 2.14L8 14.14V9.86zM16 6h2v12h-2z"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- RIGHT: Playlist + History -->
+    <section class="card right-card">
+
+      <!-- Playlist -->
+      <div class="card-header">
+        <h2>Playlist</h2>
+        <span class="track-count" id="track-count">0 tracks</span>
+      </div>
+
+      <ul class="track-list" id="track-list">
+        <li class="track-placeholder">Waiting for emotion detection…</li>
+      </ul>
+
+      <!-- Divider -->
+      <div class="divider"></div>
+
+      <!-- Emotion History Chart -->
+      <div class="card-header" style="margin-top:0">
+        <h2>History</h2>
+        <span class="caption">Last 10 detections</span>
+      </div>
+
+      <div class="chart-wrap">
+        <canvas id="historyChart"></canvas>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ─── Toast Notification ────────────────────────────────────────────── -->
+  <div id="toast" class="toast hidden">Emotion changed!</div>
+
+  <!-- ─── Loading Overlay ───────────────────────────────────────────────── -->
+  <div id="loading-overlay" class="loading-overlay">
+    <div class="spinner-ring"></div>
+    <p>Starting emotion engine…</p>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

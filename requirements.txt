@@ -1,0 +1,20 @@
+# ── MoodTune: Emotion-Based Music App ─────────────────────────────────────────
+# Python 3.9+ recommended
+# Install with:  pip install -r requirements.txt
+
+# Web framework
+Flask==3.0.3
+flask-cors==4.0.1
+
+# Computer Vision
+opencv-python==4.9.0.80
+numpy==1.26.4
+
+# Emotion detection (wraps TF/Keras with a pre-trained FER2013 model)
+fer==22.5.1
+
+# Deep learning backend for FER
+tensorflow==2.16.1        # or tensorflow-cpu if you prefer CPU-only
+
+# Image processing utilities
+Pillow==10.3.0
